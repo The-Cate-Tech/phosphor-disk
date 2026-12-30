@@ -1,0 +1,38 @@
+[package]
+name = "phosphor-disk"
+description = "Drive health in plain English, a map of what's using space, and cleanup that asks first"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "phosphor_disk"
+path = "src/lib.rs"
+
+# Two programs on purpose (D15): the terminal one links no GTK, so it also works
+# on a server and when the desktop doesn't start.
+[[bin]]
+name = "phosphor-disk"
+path = "src/main.rs"
+
+[[bin]]
+name = "phosphor-disk-window"
+path = "src/gui/main.rs"
+required-features = ["window"]
+
+[features]
+default = ["window"]
+window = ["dep:gtk", "dep:adw", "dep:pangocairo"]
+
+[dependencies]
+drive-health.workspace = true
+disk-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"], optional = true }
+pangocairo = { version = "0.22", optional = true }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"], optional = true }

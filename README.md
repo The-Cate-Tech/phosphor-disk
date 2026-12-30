@@ -1,78 +1,64 @@
 # Phosphor Disk
 
-Drive health in plain English, a map of what's using space, and cleanup that only proposes.
+<img src="data/icons/hicolor/128x128/apps/io.github.the_cate_tech.PhosphorDisk.png" align="right" alt="">
 
-> **Status: planning.** No code yet. This repo holds the goals, decisions and plans so the idea is fully written down before development starts. Part of the [Phosphor suite](https://github.com/The-Cate-Tech/phosphor-suite) by Cate-Tech.
+**How are your drives doing, and what's filling them?** Disk asks each drive, tells you in plain English, and notices when something gets worse, while there's still time to back up. Then it shows what's using the space and what can safely go.
 
-## End goal
+For Rocky and RHEL 10. Part of the [Phosphor suite](https://github.com/The-Cate-Tech/phosphor-suite) by Dennis Godowsky, a.k.a. Cate-Tech.
 
-Every drive in the PC is explained in plain English: is it healthy, how long will it last at your pace, what's filling it, and what can be safely cleaned, with nothing deleted unless you approve.
+![Every drive, the one in trouble first](docs/screenshots/drives.png)
 
-## What it will do
+## Install
 
-- Lifespan forecast: logs SMART data daily, then says "at your pace this SSD reaches its rated writes in about X years". It's built from your own trend, not one reading.
-- Plain SMART: "3 reallocated sectors, up from 0 last month — back this up now" instead of a raw table. Links to Rewind's backup.
-- Multi-drive overview: made for machines like Petra (8 drives). One screen with every drive, its role (boot, Resolve LVM, static storage), health, temperature and space.
-- Cleanup proposals with exact sizes, nothing auto-deleted:
-  - dnf cache
-  - old journals (vacuum)
-  - unused Flatpak runtimes
-  - Trash
-  - old kernels beyond the last N
-  - duplicates (through Fi's engine)
+Add the Phosphor repository once. After that, Disk installs and updates like everything else:
 
-## First release (v0.1)
+```bash
+sudo dnf install https://the-cate-tech.github.io/phosphor-packages/phosphor-repo.rpm
+sudo dnf install phosphor-disk
+```
 
-- Drive list with health status, temperature, hours, and written TB vs rating.
-- A space map (sunburst or treemap) per mount, with "Open in Fi".
-- The cleanup list. Each item shows its command, size and risk, and runs through polkit with a journal entry.
+On a server without a desktop, leave the window's libraries out:
 
-See [ROADMAP.md](ROADMAP.md) for what comes after.
+```bash
+sudo dnf install --setopt=install_weak_deps=False phosphor-disk
+```
 
-## How it fits the suite
+## What it does
 
-Group: **Everyday utilities**.
+**Drives.** Health, temperature, age, data written, what each one is for, how full it is. Once a day it notes the numbers, because one reading says little: three replaced spots that never change are usually fine, and three that were zero last month mean back up now. You can switch the daily note off in Settings.
 
-- Vault (shares the SMART engine; NAS drives live there)
-- Rewind (backup prompts)
-- Fi (space map opens in Fi, duplicate finder)
-- Doctor (full-disk rules)
+**Space.** A map where every folder is as large as what's in it. Click to go deeper.
 
-Every Phosphor app follows the same rules: zero telemetry, works fully without AI, a local model may only propose and a person approves, GPL-3.0-or-later, RHEL/Rocky 10+ first.
+![The space map](docs/screenshots/space.png)
 
-## Where things will live
+**Cleanup.** Downloaded packages, old logs, old kernels, unused Flatpak runtimes and the Trash. You see how much each frees, what you lose, and the exact command. Each is asked separately.
 
-| What | Where |
-|---|---|
-| Settings | `~/.config/phosphor-disk/` |
-| App data and the change journal | `~/.local/share/phosphor-disk/journal.jsonl` |
-| Cache (safe to delete) | `~/.cache/phosphor-disk/` |
-| Phosphor bus socket (off by default) | `$XDG_RUNTIME_DIR/phosphor-disk.sock` (mode 0600) |
-| polkit actions | `io.github.the_cate_tech.PhosphorDisk.<job>`, one per job, in `/usr/share/polkit-1/actions/io.github.the_cate_tech.PhosphorDisk.policy` |
-| SMART history | `~/.local/share/phosphor-disk/smart.sqlite` |
-| Drive ratings the user entered | `~/.config/phosphor-disk/ratings.toml` |
+![The cleanup list](docs/screenshots/cleanup.png)
 
-## Identity
+## What it doesn't do
 
-- Command: `phosphor-disk`
-- App ID: `io.github.the_cate_tech.PhosphorDisk`
-- Repo: `The-Cate-Tech/phosphor-disk`
+- Delete anything without asking, or anything outside that list.
+- Format, partition or repair a drive.
+- Call a drive healthy when it couldn't read it.
+- Predict every failure. Drives can die without a warning, so keep a backup.
 
-## Docs
+## In the terminal
 
-| File | What's in it |
-|---|---|
-| [ROADMAP.md](ROADMAP.md) | v0.1 scope, what comes later, milestones |
-| [DECISIONS.md](DECISIONS.md) | Every decision so far, numbered, with the reason |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Stack, parts, paths, how Phosphor connects |
-| [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) | What must be decided before code |
-| [LICENSING.md](LICENSING.md) | Licence, every dependency and how it's used |
-| [PRIVACY.md](PRIVACY.md) | Exactly what touches the network, and what never does |
-| [TESTING.md](TESTING.md) | The manual and CI test plan |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | The original planning brief, kept as written |
-| [docs/ICON.md](docs/ICON.md) | Icon spec |
-| [CHANGELOG.md](CHANGELOG.md), [TRADEMARKS.md](TRADEMARKS.md) | History, name and icon rules |
+```bash
+phosphor-disk drives
+phosphor-disk drive sda
+phosphor-disk space /home
+phosphor-disk cleanup
+```
 
-## Licence
+`phosphor-disk --help` lists the rest.
 
-GPL-3.0-or-later. Copyright (C) 2026 Dennis Walter Godowsky. See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md).
+## AI assistance
+
+The code, documents and icon of 0.1.0 were written with Claude Opus 5.6 (Anthropic), to Dennis Godowsky's design and decisions. The tests in [TESTING.md](TESTING.md) were run by Claude in containers and a virtual machine. The app itself contains no AI.
+
+## More
+
+[DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [LICENSING.md](LICENSING.md) · [CHANGELOG.md](CHANGELOG.md) · [TRADEMARKS.md](TRADEMARKS.md)
+
+GPL-3.0-or-later. Copyright (C) 2026 Dennis Walter Godowsky.

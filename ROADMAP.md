@@ -4,29 +4,21 @@
 
 Every drive in the PC is explained in plain English: is it healthy, how long will it last at your pace, what's filling it, and what can be safely cleaned, with nothing deleted unless you approve.
 
-## Milestones
+## Done: 0.1
 
-| Version | Meaning |
-|---|---|
-| 0.0 (now) | Planning repo. Docs only. Open questions answered here first. |
-| 0.1 | First usable release: the scope below, all packages, tested on Rocky 10 first. |
-| 0.2+ | The "Later" list, one item at a time, each with its own decision entry. |
-| 1.0 | Feature-complete for the end goal, tested on Petra and clean installs, docs current. |
+Drive list with health in plain English, daily note, space map, five cleanups, terminal mode, connector for Phosphor Local AI. See [CHANGELOG.md](CHANGELOG.md).
 
-## v0.1 scope
+## Next
 
-- Drive list with health status, temperature, hours, and written TB vs rating.
-- A space map (sunburst or treemap) per mount, with "Open in Fi".
-- The cleanup list. Each item shows its command, size and risk, and runs through polkit with a journal entry.
+- A notification when a drive gets worse (the daily note already sees it)
+- Lifespan forecast: "at your pace this SSD reaches its rated writes in about X years", once there are enough daily notes
+- Trend graphs per drive
+- "Why is my PC slow?": Doctor and Disk as one answer
 
 ## Later
 
-- Trend graphs, alerts (notification on a health change), the lifespan forecast.
-- A read-only surface scan for HDDs.
+- A read-only surface scan for hard drives
+- Share `drive-health` with Phosphor Vault, which looks after the drives in a NAS (D12)
+- Other packages: .deb, Arch, AppImage
 
-## Before code starts
-
-1. Answer [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) and move each answer into [DECISIONS.md](DECISIONS.md).
-2. Verify and record every licence listed in [LICENSING.md](LICENSING.md).
-3. Make the icon with `tools/make-icon.py` per [docs/ICON.md](docs/ICON.md).
-4. Copy the design tokens from Phosphor Mic.
+1.0 means: feature-complete for the end goal, tested on many real drives, docs current.

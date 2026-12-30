@@ -1,5 +1,5 @@
 # Phosphor Disk: Icon
 
-a black 2.5" SSD with a white label outline and a white health bar, "Disk" in green.
+A black 2.5" SSD with light edges, four screws, a label outline and a white health bar, "Disk" in phosphor green (Inter ExtraBold). At 16, 24 and 32 px the word is dropped and the bar turns green.
 
-Rules (suite design guide): one real object drawn black and modern with white accent lines, the word in phosphor green, Inter Bold, centred. Readable at 48 px; at 16 and 24 px the word may be dropped. Built by `tools/make-icon.py` into SVG plus every PNG size, installed into hicolor and baked into the AppImage.
+Made by `scripts/make-icon.py`, which writes the SVG and every PNG size.

@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Note how the drives are doing (Phosphor Disk)
+Documentation=man:phosphor-disk(1)
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/phosphor-disk-helper log
+# The numbers go to the log file, not into the journal.
+StandardOutput=null
+Nice=10
+StateDirectory=phosphor-disk
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+MemoryDenyWriteExecute=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+# Asking SATA drives needs the first, NVMe the second.
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN

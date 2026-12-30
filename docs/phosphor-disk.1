@@ -1,0 +1,66 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH PHOSPHOR-DISK 1 "December 2026" "Phosphor Disk 0.1.0"
+.SH NAME
+phosphor-disk \- drive health, what's using space, and cleanup that asks first
+.SH SYNOPSIS
+.B phosphor-disk
+.RI [ command ]
+.SH DESCRIPTION
+Without a command it opens the window, or prints the drive list if there is no desktop.
+Reading never changes a drive, starts no test, and doesn't wake a drive that is asleep.
+.SH COMMANDS
+.TP
+.B drives
+Every drive and how it's doing.
+.TP
+.BI drive " NAME"
+Everything about one drive, for example sda.
+.TP
+.BI rate " NAME TB"
+Note how many terabytes the maker rates the drive for. 0 forgets it.
+.TP
+.BI space " [FOLDER]"
+What's biggest in a folder. Your home folder if left out.
+.TP
+.B cleanup
+What could go, and how much that frees. Changes nothing.
+.TP
+.BI clean " JOB"
+Do one of: clear-package-cache, trim-log, remove-old-kernels, remove-unused-runtimes, empty-trash. Asks first and needs a terminal.
+.TP
+.B cleaned
+What was cleaned before.
+.TP
+.BR log " [on|off]"
+Note drive health once a day (phosphor-disk-log.timer).
+.TP
+.BR link " [on|off]"
+Let Phosphor Local AI read the drive list and the cleanup list.
+.TP
+.BI call " TOOL"
+Used by Phosphor Local AI. The tools are listed by \-\-tool-schema.
+.TP
+.B \-\-selftest
+Check that this copy works here. Changes nothing.
+.SH EXIT STATUS
+0 fine, 1 something needs attention or didn't work, 2 not understood.
+.SH FILES
+.TP
+.I /var/lib/phosphor-disk/health.jsonl
+Daily readings, kept for three years.
+.TP
+.I /var/lib/phosphor-disk/cleaned.jsonl
+Cleanups made as administrator.
+.TP
+.I ~/.local/share/phosphor-disk/cleaned.jsonl
+Cleanups made as you.
+.TP
+.I ~/.config/phosphor-disk/settings.json
+Settings and the ratings you typed in.
+.SH SEE ALSO
+.BR smartctl (8),
+.BR lsblk (8),
+.BR journalctl (1),
+.BR dnf (8)
+.SH AUTHOR
+Dennis Walter Godowsky (Cate-Tech). GPL-3.0-or-later.

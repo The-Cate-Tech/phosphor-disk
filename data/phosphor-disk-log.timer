@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Switch off: in Phosphor Disk's Settings, or with: phosphor-disk log off
+[Unit]
+Description=Note once a day how the drives are doing (Phosphor Disk)
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=1h
+# A PC that was off at midnight catches up at the next start.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

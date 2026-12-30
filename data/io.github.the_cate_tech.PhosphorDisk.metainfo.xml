@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.the_cate_tech.PhosphorDisk</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Phosphor Disk</name>
+  <summary>Check drive health, free up space</summary>
+  <developer id="io.github.the_cate_tech">
+    <name>Dennis Godowsky (Cate-Tech)</name>
+  </developer>
+  <description>
+    <p>
+      How are your drives doing, and what's filling them? Disk asks each drive and tells you
+      in plain English, so you hear about trouble while there's still time to back up.
+    </p>
+    <ul>
+      <li>Every drive on one screen: health, temperature, age, data written, what it's for and how full it is</li>
+      <li>Notes the numbers once a day, so it notices when something gets worse. You can switch that off</li>
+      <li>A map of what's using space, folder by folder</li>
+      <li>A cleanup list: downloaded packages, old logs, old kernels, unused Flatpak runtimes and the Trash</li>
+      <li>Shows the exact command and asks before each cleanup. It never formats or partitions a drive</li>
+      <li>Says so when a drive can't be read, instead of calling it healthy</li>
+      <li>Works in the terminal too, without a desktop and over SSH: phosphor-disk drives</li>
+    </ul>
+    <p>
+      No account, no telemetry, and nothing about your drives leaves this PC. A drive can fail
+      without any warning, so keep a backup.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.the_cate_tech.PhosphorDisk.desktop</launchable>
+  <provides>
+    <binary>phosphor-disk</binary>
+  </provides>
+  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-disk</url>
+  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-disk/issues</url>
+  <url type="vcs-browser">https://github.com/The-Cate-Tech/phosphor-disk</url>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Every drive, and the one that needs you first</caption>
+      <image type="source" width="1060" height="740">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-disk/main/docs/screenshots/drives.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>What's using space, folder by folder</caption>
+      <image type="source" width="1060" height="740">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-disk/main/docs/screenshots/space.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>What can go, with the exact command</caption>
+      <image type="source" width="1060" height="740">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-disk/main/docs/screenshots/cleanup.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#8ff0b5</color>
+    <color type="primary" scheme_preference="dark">#17613c</color>
+  </branding>
+  <releases>
+    <release version="0.1.0" date="2026-12-29">
+      <description>
+        <p>First release: the drive list with health in plain English, a daily note of the numbers, the space map, and five cleanups that each ask first.</p>
+      </description>
+    </release>
+  </releases>
+</component>

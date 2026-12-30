@@ -49,3 +49,63 @@ Rust + GTK4/libadwaita. UDisks2 over D-Bus, smartctl and nvme-cli as separate pr
 ### D12. NAS drive health lives in Phosphor Vault, not Disk (2026-12-20)
 
 Disk and Vault share one SMART engine, so the readings and the plain-English wording match.
+
+### D13. RPM only for 0.1 (2026-12-29)
+
+Replaces D5 for now. The suite's rule since 2026-12-23 is that an app is released when it installs from the Phosphor repository on Rocky/RHEL 10. Doctor, Notes, Scan and Rewind started the same way. The other packages can come later.
+
+### D14. Health is noted once a day by a system timer (2026-12-29)
+
+Answers the open question. Dennis agreed to daily logging, on by default, with a switch in Settings. It's a system timer and not one per user, because reading SMART data needs root and shouldn't need a password every day. The RPM switches it on at the first install only, so a person's "off" survives updates.
+
+### D15. Two programs
+
+The terminal program links no GTK, so Disk works on a server and when the desktop doesn't start. The window's libraries are only recommended by the RPM.
+
+### D16. The root helper takes a word and nothing else
+
+No drive names, file names or options, so there is nothing to smuggle in. The commands are built in `disk-core`, and the window, the terminal and the helper all use the same ones: what you read is what runs.
+
+### D17. Reading health needs no password for the person at the PC
+
+Otherwise the app would open with a password question every time. It only reads, takes no input, and UDisks already gives the same person these numbers.
+
+### D18. `smartctl` and `lsblk`, not UDisks2 or nvme-cli
+
+Replaces part of D10. One tool answers for SATA, NVMe and most USB cases, in the same JSON, and it works without a desktop. smartmontools is in BaseOS.
+
+### D19. The connector only answers questions
+
+Local AI can read the drive list and the cleanup list. The planned `space` tool is left out: folder names are private, and the model may run on another computer. Serial numbers and account names are left out for the same reason. It uses the last daily reading, so a model can never bring up a password question. No socket is needed for that, so the planned bus is dropped; the contract is the one in phosphor-doctor's `docs/CONNECTOR.md`.
+
+### D20. History is a text file, ratings are in the settings
+
+Replaces the planned `smart.sqlite` and `ratings.toml`. Ten drives make about a megabyte a year as JSON lines, which anyone can read and no library is needed for. Three years are kept.
+
+### D21. Growing is worse than old
+
+A few replaced spots that stay the same are "keep an eye on it". The same number growing within 90 days is "back up now". Cable errors only count when they grow. This is why D14 matters.
+
+### D22. One unreadable spot on an SSD isn't an alarm
+
+Some SSDs (Crucial's MX500 is known for it) report one pending sector for a moment and take it back. On an SSD that is "keep an eye on it", on a hard drive "back up now".
+
+### D23. "Can't tell" is never "healthy"
+
+A drive that's asleep, hidden behind a USB case, or without a verdict of its own is shown as unknown, with the reason.
+
+### D24. No "clean all", nothing ticked beforehand, no `--yes`
+
+Each cleanup is its own question. The Trash is marked as your own files, isn't counted in the total, and has a red button. In the terminal it wants the word "delete".
+
+### D25. No maker's ratings built in
+
+The rated terabytes aren't in the drive, and there is no list with a clear licence. You can type yours in. Where the drive says itself how much life is used, that comes first.
+
+### D26. Duplicates stay in Phosphor Files
+
+The planned cleanup entry "duplicates (through Fi's engine)" is left out of 0.1. Files has it, and choosing between two copies of a personal file is a different job from clearing a cache.
+
+### D27. Old kernels are removed by name
+
+`dnf remove --oldinstallonly --setopt=installonly_limit=2` looks like it keeps two. It doesn't: in dnf 4.20 the limit is ignored there, and only the newest and the running kernel stay. On a PC that runs its newest kernel, that leaves one, with nothing to fall back on. Found on the test machine, where Disk promised to remove one kernel and dnf removed two. Disk now works out which kernels are old, names their packages, and shows that command. Only packages that exist once per kernel are ever named, so kernel-headers and kernel-tools are safe.

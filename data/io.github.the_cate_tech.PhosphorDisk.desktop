@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Phosphor Disk
+GenericName=Drive Health and Space
+Comment=See how your drives are doing, what fills them, and what can go
+Exec=phosphor-disk
+Icon=io.github.the_cate_tech.PhosphorDisk
+Terminal=false
+Categories=System;Monitor;
+Keywords=disk;drive;ssd;nvme;hard drive;smart;health;space;storage;full;cleanup;clean;usage;temperature;
+StartupNotify=true
+StartupWMClass=io.github.the_cate_tech.PhosphorDisk

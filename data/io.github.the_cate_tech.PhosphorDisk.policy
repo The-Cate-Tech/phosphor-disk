@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Phosphor Disk's helper: one action per job. pkexec picks the action by the program
+  and its first argument (exec.argv1); the helper takes no other argument.
+  Reading health needs no password for the person at the PC: it only reads, and the
+  desktop's own disk service gives the same numbers away. Everyone else, and every
+  change, needs an administrator's password, each time.
+-->
+<policyconfig>
+  <vendor>Cate-Tech</vendor>
+  <vendor_url>https://github.com/The-Cate-Tech/phosphor-disk</vendor_url>
+  <icon_name>io.github.the_cate_tech.PhosphorDisk</icon_name>
+  <action id="io.github.the_cate_tech.PhosphorDisk.read-health">
+    <description>Read how the drives are doing</description>
+    <message>Phosphor Disk needs your permission to read how the drives are doing. It changes nothing.</message>
+    <defaults>
+      <allow_any>auth_admin_keep</allow_any>
+      <allow_inactive>auth_admin_keep</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-disk-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">read-health</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorDisk.clear-package-cache">
+    <description>Delete downloaded packages</description>
+    <message>Phosphor Disk needs your permission to delete packages that dnf downloaded and no longer needs.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-disk-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">clear-package-cache</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorDisk.trim-log">
+    <description>Delete the oldest entries of the system's log</description>
+    <message>Phosphor Disk needs your permission to delete the oldest entries of the system's log.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-disk-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">trim-log</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorDisk.remove-old-kernels">
+    <description>Remove old kernels, keeping two</description>
+    <message>Phosphor Disk needs your permission to remove old kernels, keeping two.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-disk-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">remove-old-kernels</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorDisk.log-on">
+    <description>Note drive health once a day</description>
+    <message>Phosphor Disk needs your permission to note drive health once a day.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-disk-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">log-on</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorDisk.log-off">
+    <description>Stop noting drive health once a day</description>
+    <message>Phosphor Disk needs your permission to stop noting drive health once a day.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-disk-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">log-off</annotate>
+  </action>
+</policyconfig>

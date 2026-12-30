@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "app": "Phosphor Disk",
+  "id": "io.github.the_cate_tech.PhosphorDisk",
+  "prefix": "disk",
+  "about": "Says how this PC's drives are doing and what could be cleaned up. Only looks; the user does the cleaning",
+  "schema": ["/usr/bin/phosphor-disk", "--tool-schema"],
+  "call": ["/usr/bin/phosphor-disk", "call"],
+  "asks_user": [],
+  "switch_on": "phosphor-disk link on"
+}

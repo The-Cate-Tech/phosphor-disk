@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: rockylinux/rockylinux:10
+      options: --privileged
+    steps:
+      - name: Dependencies
+        run: |
+          dnf -y install dnf-plugins-core && dnf config-manager --set-enabled crb
+          dnf -y install rust cargo clippy rustfmt gcc make git-core gtk4-devel libadwaita-devel util-linux systemd procps-ng
+      - uses: actions/checkout@v4
+      - name: Formatting and lint
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Unit tests
+        run: cargo test --workspace --locked
+      - name: Self-test and the lists with networking removed
+        run: |
+          cargo build --release --locked
+          unshare -rn ./target/release/phosphor-disk --selftest
+          unshare -rn ./target/release/phosphor-disk space /usr/share
+          unshare -rn ./target/release/phosphor-disk cleanup
+      - name: The terminal program and the helper must not need GTK
+        run: "! ldd target/release/phosphor-disk target/release/phosphor-disk-helper | grep -iE 'gtk|adwaita|cairo|pango'"

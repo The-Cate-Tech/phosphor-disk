@@ -1,0 +1,15 @@
+[package]
+name = "disk-core"
+description = "What's filling a drive, and what can be cleaned up safely"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+drive-health.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
