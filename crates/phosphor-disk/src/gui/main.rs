@@ -8,6 +8,7 @@ mod dialogs;
 mod drives;
 mod space;
 mod theme;
+mod update_check;
 mod window;
 
 use adw::prelude::*;

@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "disk-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "drive-health",
  "libc",
@@ -59,7 +59,7 @@ dependencies = [
 
 [[package]]
 name = "drive-health"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "serde",
@@ -517,7 +517,7 @@ dependencies = [
 
 [[package]]
 name = "phosphor-disk"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "disk-core",
  "drive-health",
@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "phosphor-disk-helper"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "disk-core",
  "drive-health",

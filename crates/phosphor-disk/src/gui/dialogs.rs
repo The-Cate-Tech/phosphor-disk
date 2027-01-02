@@ -3,6 +3,7 @@
 //! Settings, what was cleaned, and the small print.
 
 use crate::theme::LOOKS;
+use crate::update_check;
 use crate::window::{text, Window};
 use crate::work;
 use adw::prelude::*;
@@ -11,7 +12,6 @@ use gtk::glib;
 use phosphor_disk::text::when;
 use phosphor_disk::{runner, APP_ID, BYLINE, HOME_PAGE, VERSION};
 use std::cell::Cell;
-use std::process::Command;
 use std::rc::Rc;
 
 /// A dialog with a header bar; returns the box to fill.
@@ -157,7 +157,7 @@ pub fn update_button(b: &gtk::Button) {
     let ready = Rc::new(Cell::new(false));
     b.connect_clicked(move |b| {
         if ready.get() {
-            if !open_software() {
+            if !update_check::open_software() {
                 b.set_label("In a terminal: sudo dnf upgrade phosphor-disk");
             }
             return;
@@ -179,96 +179,6 @@ pub fn update_button(b: &gtk::Button) {
     });
 }
 
-/// The suite's rule for update checks (SOFTWARE-MANAGERS.md in The-Cate-Tech/phosphor-packages).
-/// PackageKit is the service behind GNOME Software and KDE Discover: it holds the repository's
-/// key, so an ordinary account gets a real answer from it. `pkcon -p get-updates` exits with 5
-/// when nothing is waiting and lists "Kind  name-version-release.arch (repository)" otherwise.
-/// `None`: it couldn't be asked, so dnf gets the question.
-fn read_packagekit(pkg: &str, code: Option<i32>, out: &str) -> Option<Option<String>> {
-    match code {
-        Some(5) => Some(None),
-        Some(0) => Some(out.split_whitespace().find_map(|t| {
-            let v = t.strip_prefix(pkg)?.strip_prefix('-')?;
-            if !v.starts_with(|c: char| c.is_ascii_digit()) {
-                return None;
-            }
-            let v = v.rsplit(':').next().unwrap_or(v);
-            Some(v.split('-').next().unwrap_or(v).to_string())
-        })),
-        _ => None,
-    }
-}
-
-fn packagekit_update(pkg: &str) -> Option<Option<String>> {
-    let o = std::process::Command::new("pkcon").args(["-p", "get-updates"]).env("LC_ALL", "C").stdin(std::process::Stdio::null()).output().ok()?;
-    read_packagekit(pkg, o.status.code(), &String::from_utf8_lossy(&o.stdout))
-}
-
-/// dnf run by an ordinary account skips a signed repository whose key isn't in that account's
-/// cache, and still exits with 0. That must never read as "the newest".
-fn dnf_skipped(err: &str) -> bool {
-    err.contains("GPG") || err.contains("Ignoring repositories")
-}
-
-/// The software manager's updates page: Discover on KDE, GNOME Software elsewhere, whichever
-/// of the two is installed.
-fn open_software() -> bool {
-    let gnome: (&str, &[&str]) = ("gnome-software", &["--mode=updates"]);
-    let kde: (&str, &[&str]) = ("plasma-discover", &["--mode", "update"]);
-    let on_kde = std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|d| d.to_uppercase().contains("KDE"));
-    let order = if on_kde { [kde, gnome] } else { [gnome, kde] };
-    order.iter().any(|(app, args)| std::process::Command::new(app).args(*args).spawn().is_ok())
-}
-
 fn check_updates() -> Result<Option<String>, String> {
-    if !Command::new("rpm").args(["-q", "phosphor-disk"]).output().is_ok_and(|o| o.status.success()) {
-        return Err("not installed from the Phosphor repository".into());
-    }
-    if let Some(answer) = packagekit_update("phosphor-disk") {
-        return Ok(answer);
-    }
-    let run = |more: &[&str]| {
-        Command::new("dnf").args(["-q", "--assumeno", "check-update", "--refresh"]).env("LC_ALL", "C").args(more).arg("phosphor-disk").output()
-    };
-    let mut o = run(&["--disablerepo=*", "--enablerepo=phosphor"]).map_err(|e| format!("dnf didn't start: {e}"))?;
-    if !matches!(o.status.code(), Some(0 | 100)) {
-        o = run(&[]).map_err(|e| format!("dnf didn't start: {e}"))?;
-    }
-    if dnf_skipped(&String::from_utf8_lossy(&o.stderr)) {
-        return Err("couldn\u{2019}t check from this account. Your software app shows any update".into());
-    }
-    match o.status.code() {
-        Some(0) => Ok(None),
-        Some(100) => {
-            let t = String::from_utf8_lossy(&o.stdout);
-            let v = t.lines().find(|l| l.starts_with("phosphor-disk")).and_then(|l| l.split_whitespace().nth(1)).unwrap_or("A newer version");
-            Ok(Some(v.split('-').next().unwrap_or(v).into()))
-        }
-        _ => Err("dnf couldn't look".into()),
-    }
-}
-
-#[cfg(test)]
-mod update_check_tests {
-    use super::{dnf_skipped, read_packagekit};
-
-    #[test]
-    fn packagekits_answers_are_understood() {
-        let pk = |code, out| read_packagekit("phosphor-disk", code, out);
-        assert_eq!(pk(Some(5), "There are no updates available at this time.\n"), Some(None));
-        assert_eq!(pk(Some(0), "Results:\nAvailable    phosphor-disk-0.9.1-1.el10.x86_64 (phosphor)\n"), Some(Some("0.9.1".into())));
-        assert_eq!(pk(Some(0), "Available phosphor-disk-1:0.9.2-3.el10.x86_64 (phosphor)"), Some(Some("0.9.2".into())));
-        // Other packages' updates, and one that only starts with our name, aren't ours.
-        assert_eq!(pk(Some(0), "Security bash-5.2-1.el10.x86_64 (baseos)\nAvailable phosphor-disk-extras-1.0-1.noarch (x)\n"), Some(None));
-        // PackageKit not running: dnf gets the question.
-        assert_eq!(pk(Some(7), ""), None);
-        assert_eq!(pk(None, ""), None);
-    }
-
-    #[test]
-    fn a_repository_dnf_skipped_is_never_the_newest() {
-        assert!(dnf_skipped("Importing GPG key 0xA53D7305:\n From : /etc/pki/rpm-gpg/RPM-GPG-KEY-phosphor\n"));
-        assert!(dnf_skipped("Ignoring repositories: phosphor"));
-        assert!(!dnf_skipped(""));
-    }
+    update_check::check("phosphor-disk")
 }
