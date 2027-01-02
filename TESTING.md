@@ -69,4 +69,5 @@ By Claude, in a Rocky 10.3 container. Dennis has not tested this version.
 
 - Tested: all 37 unit tests and the lint on Rocky 10.3.
 - The check is tested against what PackageKit and dnf really said on Rocky 10.3 and Fedora 45, recorded with Phosphor Local AI 0.21.0: an update waiting, nothing waiting, the service gone, the signing key missing, the repository out of reach.
+- The RPM was built without internet, then tested on a clean Rocky 10.3 (2027-01-02): the public version installed from the live repository, updated to this one through PackageKit, started, and removed. The same check code, run there as an ordinary account, said newest, then named this version when it was offered, then newest again. With PackageKit missing it said it couldn't check.
 - Not tested: the button clicked in Phosphor Disk's window, on GNOME or on KDE.
