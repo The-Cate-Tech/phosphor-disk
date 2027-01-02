@@ -12,7 +12,7 @@ Drive health in plain English, a map of what's using space, and cleanup that onl
 
 - Lifespan forecast: logs SMART data daily, then says "at your pace this SSD reaches its rated writes in about X years". It's built from your own trend, not one reading.
 - Plain SMART: "3 reallocated sectors, up from 0 last month — back this up now" instead of a raw table. Links to Rewind's backup.
-- Multi-drive overview: made for machines like Petra (8 drives). One screen with every drive, its role (boot, Resolve LVM, static storage), health, temperature and space.
+- Multi-drive overview: made for PCs with many drives (8, for example). One screen with every drive, its role (boot, Resolve LVM, static storage), health, temperature and space.
 - Cleanup proposals with exact sizes, nothing auto-deleted:
   - dnf cache
   - old journals (vacuum)
