@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026 Dennis Godowsky
+// Copyright (C) 2026 Dennis Walter Godowsky
 //! No computer's own name in this repository (the Phosphor suite's rule of 2027-01-01).
 //!
 //! Text pasted from a terminal or a log carries account and computer names, home folders and
